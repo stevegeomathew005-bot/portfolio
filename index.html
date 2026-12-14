@@ -5,17 +5,19 @@
 <title>Steve Geo Mathew | Logistics &amp; Supply Chain Portfolio</title>
 <meta name="claude:search" content="Personal portfolio website for a logistics, supply chain and procurement professional based in Dubai. Shows a career route from India to the UK to the UAE, warehouse and fulfilment results, procurement skills, education and contact details. Similar to a CV website or resume page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"&&t!=="system")t="system";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="system"}})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600&amp;display=swap">
 <style>
 :root{
   --bg:#eef1f4; --surface:#ffffff; --ink:#14213d; --muted:#4a566b; --line:#c9d1dc;--grid:rgba(20,33,61,.07); --accent:#ffc72c; --accent-ink:#14213d;
+  --bg-start:#f7fbff; --bg-mid:#edf4fb; --bg-end:#dde9f5;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surface:#16213a;--ink:#eef1f6;--muted:#a3aec2;--line:#2c3a57;--grid:rgba(255,255,255,.05);--accent:#ffc72c;--accent-ink:#14213d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1626;--surface:#16213a;--ink:#eef1f6;--muted:#a3aec2;--line:#2c3a57;--grid:rgba(255,255,255,.05);--accent:#ffc72c;--accent-ink:#14213d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surface:#16213a;--ink:#eef1f6;--muted:#a3aec2;--line:#2c3a57;--grid:rgba(255,255,255,.05);--accent:#ffc72c;--accent-ink:#14213d;--bg-start:#15253d;--bg-mid:#0e1b2f;--bg-end:#09111f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--surface:#16213a;--ink:#eef1f6;--muted:#a3aec2;--line:#2c3a57;--grid:rgba(255,255,255,.05);--accent:#ffc72c;--accent-ink:#14213d;--bg-start:#15253d;--bg-mid:#0e1b2f;--bg-end:#09111f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;color:var(--ink);font:400 17px/1.6 Barlow,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),radial-gradient(circle at 82% 8%,var(--bg-start) 0,transparent 34%),linear-gradient(135deg,var(--bg-mid),var(--bg-end));background-size:56px 56px,56px 56px,100% 100%,100% 100%;background-attachment:fixed;color:var(--ink);font:400 17px/1.6 Barlow,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
 a{color:inherit}
 a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
@@ -37,6 +39,13 @@ header.hero>.wrap{position:relative;z-index:1}
 .hero-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .btn{display:inline-block;padding:11px 20px;border:2px solid var(--ink);text-decoration:none;font-weight:600;border-radius:4px}
 .btn.primary{background:var(--ink);color:var(--bg)}
+:root[data-theme="light"]{color-scheme:light}
+.theme-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.theme-toggle svg{width:18px;height:18px;flex:none}
+.theme-toggle .icon-sun{display:none}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .theme-toggle .icon-sun{display:block}:root:not([data-theme="light"]) .theme-toggle .icon-moon{display:none}}
 /* route */
 .route{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
 .route::before{content:"";position:absolute;left:10%;right:10%;top:11px;border-top:3px dashed var(--ink);opacity:.45}
@@ -115,6 +124,8 @@ footer{padding:20px 0 32px;color:var(--muted);font-size:.9rem}
   <div class="hero-links">
     <a class="btn primary" href="mailto:steve.geo.mathew@outlook.com">Email Steve</a>
     <a class="btn" href="https://linkedin.com/in/steve-geo-mathew-644076175">View LinkedIn</a>
+    <a class="btn" href="resume.pdf" target="_blank" rel="noopener" download>Download Resume</a>
+    <button class="btn theme-toggle" id="theme-toggle" type="button" aria-label="Theme: system. Switch to dark." aria-pressed="false"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="theme-label">Theme: System</span></button>
   </div>
   <ol class="route" aria-label="Career route">
     <li><b>Kerala, India</b><span>BCom, then MBA in Finance &amp; Marketing<br>2014–2020</span></li>
@@ -208,8 +219,39 @@ footer{padding:20px 0 32px;color:var(--muted);font-size:.9rem}
   <a href="mailto:steve.geo.mathew@outlook.com">steve.geo.mathew@outlook.com</a>
   <a href="tel:+971582032276">+971 58 203 2276</a>
   <a href="https://linkedin.com/in/steve-geo-mathew-644076175">linkedin.com/in/steve-geo-mathew-644076175</a>
+  <a href="resume.pdf" target="_blank" rel="noopener" download>Download Resume (PDF)</a>
   <p>Dubai, UAE. On a visit visa until January 25, 2027, available to start immediately.</p>
 </div></section>
 <footer><div class="wrap">© Steve Geo Mathew</div></footer>
+<script>
+(function () {
+  var button = document.getElementById("theme-toggle");
+  if (!button) return;
+  var label = button.querySelector(".theme-label");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  var order = ["system", "dark", "light"];
+  function current() {
+    var t = document.documentElement.dataset.theme;
+    return order.indexOf(t) >= 0 ? t : "system";
+  }
+  function render() {
+    var theme = current();
+    var next = order[(order.indexOf(theme) + 1) % order.length];
+    var effectiveDark = theme === "dark" || (theme === "system" && mq.matches);
+    button.setAttribute("aria-pressed", String(effectiveDark));
+    button.setAttribute("aria-label", "Theme: " + theme + ". Switch to " + next + ".");
+    if (label) label.textContent = "Theme: " + theme.charAt(0).toUpperCase() + theme.slice(1);
+  }
+  button.addEventListener("click", function () {
+    var next = order[(order.indexOf(current()) + 1) % order.length];
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    render();
+  });
+  if (mq.addEventListener) mq.addEventListener("change", render);
+  else if (mq.addListener) mq.addListener(render);
+  render();
+})();
+</script>
 </body>
 </html>
