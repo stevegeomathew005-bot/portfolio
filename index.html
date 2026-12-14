@@ -31,9 +31,8 @@ section{padding:64px 0;border-top:1px solid var(--line)}
 .res-bg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);opacity:.1;pointer-events:none}
 header.hero{padding:56px 0 48px;position:relative;overflow:hidden}
 header.hero>.wrap{position:relative;z-index:1}
-.hero-bg{position:absolute;right:0;top:0;width:62%;height:100%;color:var(--ink);pointer-events:none}
-.hero-bg .fade{opacity:.2}
-@media (max-width:760px){.hero-bg{width:100%;opacity:.55}}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.65;-webkit-mask-image:radial-gradient(circle at 72% 46%,black 38%,transparent 80%);mask-image:radial-gradient(circle at 72% 46%,black 38%,transparent 80%)}
+@media (max-width:760px){.hero-bg{opacity:.4;-webkit-mask-image:radial-gradient(circle at 50% 36%,black 32%,transparent 78%);mask-image:radial-gradient(circle at 50% 36%,black 32%,transparent 78%)}}
 .role{font-size:1.2rem;color:var(--muted);margin:18px 0 0;max-width:34ch}
 .pill{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:6px 14px;border-radius:999px;margin-top:22px;font-size:.95rem}
 .hero-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -96,27 +95,7 @@ footer{padding:20px 0 32px;color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
-<header class="hero"><svg class="hero-bg" viewBox="0 0 640 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-<defs><g id="ctr"><rect width="112" height="46"/><path d="M16 0v46M32 0v46M48 0v46M64 0v46M80 0v46M96 0v46" stroke-width="1"/></g></defs>
-<g class="fade">
-<path d="M10 150Q190 10 360 110T630 60" stroke-dasharray="7 9" stroke-width="3"/>
-<path d="M10 260Q230 150 400 250T630 200" stroke-dasharray="7 9"/>
-<circle cx="10" cy="150" r="7"/><circle cx="360" cy="110" r="7"/><circle cx="630" cy="60" r="7"/><circle cx="400" cy="250" r="6"/><circle cx="630" cy="200" r="6"/>
-<use href="#ctr" x="214" y="508"/><use href="#ctr" x="330" y="508"/><use href="#ctr" x="446" y="508"/>
-<use href="#ctr" x="272" y="460"/><use href="#ctr" x="388" y="460"/>
-<use href="#ctr" x="330" y="412"/>
-<path d="M520 508V330h60M580 330v30M520 340h110" stroke-width="3"/>
-</g>
-<g class="fade">
-<path d="M22 300V542H236M22 342h8M22 392h8M22 442h8M22 492h8" stroke-width="2"/>
-<path d="M44 542v-52h22v52M78 542v-82h22v82M112 542v-70h22v70M146 542v-112h22v112M180 542v-146h22v146" stroke-width="2"/>
-<path d="M55 478L89 448L123 460L157 416L191 392L225 340" stroke-width="3"/>
-<circle cx="55" cy="478" r="5"/><circle cx="89" cy="448" r="5"/><circle cx="123" cy="460" r="5"/><circle cx="157" cy="416" r="5"/><circle cx="191" cy="392" r="5"/><circle cx="225" cy="340" r="6"/>
-<circle cx="270" cy="330" r="3"/><circle cx="296" cy="352" r="3"/><circle cx="322" cy="318" r="3"/><circle cx="348" cy="344" r="3"/><circle cx="374" cy="306" r="3"/><circle cx="400" cy="332" r="3"/>
-<path d="M440 330a34 34 0 1 1-34 34" stroke-width="3"/><path d="M440 330v34h34" stroke-width="2"/>
-</g>
-<rect x="388" y="412" width="112" height="46" style="fill:var(--accent);stroke:none" opacity=".85"/>
-</svg>
+<header class="hero"><canvas class="hero-bg" id="hero-3d" aria-hidden="true"></canvas>
 <div class="wrap">
   <h1>Steve Geo Mathew </h1>
   <p class="role">Logistics, supply chain and procurement professional with an MSc and 4+ years in UK Inventory Management, Logistics and Warehouse Operations.</p>
@@ -251,6 +230,186 @@ footer{padding:20px 0 32px;color:var(--muted);font-size:.9rem}
   if (mq.addEventListener) mq.addEventListener("change", render);
   else if (mq.addListener) mq.addListener(render);
   render();
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById("hero-3d");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  var ink = "#14213d", accent = "#ffc72c", muted = "#4a566b";
+  var W = 0, H = 0, raf = null, visible = true, last = 0, angle = 0.7, time = 0;
+  function rgba(hex, a) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) hex = "#14213d";
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function refreshColors() {
+    var cs = getComputedStyle(document.documentElement);
+    ink = (cs.getPropertyValue("--ink") || ink).trim() || ink;
+    accent = (cs.getPropertyValue("--accent") || accent).trim() || accent;
+    muted = (cs.getPropertyValue("--muted") || muted).trim() || muted;
+  }
+  function latLon(lat, lon, r) {
+    var la = lat * Math.PI / 180, lo = lon * Math.PI / 180, d = r || 1;
+    return [Math.cos(la) * Math.sin(lo) * d, Math.sin(la) * d, Math.cos(la) * Math.cos(lo) * d];
+  }
+  var hubs = [[25, 55], [53, -1], [10, 76], [1, 104], [31, 121], [-33, 151], [40, -74]].map(function (p) { return latLon(p[0], p[1]); });
+  var pairs = [[0, 1], [0, 2], [0, 3], [1, 4], [3, 4], [2, 3], [4, 6], [0, 5]];
+  var pts = [], N = 170, golden = Math.PI * (3 - Math.sqrt(5)), i, j;
+  for (i = 0; i < N; i++) {
+    var y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - y * y)), th = golden * i;
+    pts.push([Math.cos(th) * rad, y, Math.sin(th) * rad]);
+  }
+  var edges = [];
+  for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) {
+    if (pts[i][0] * pts[j][0] + pts[i][1] * pts[j][1] + pts[i][2] * pts[j][2] > 0.965) edges.push([i, j]);
+  }
+  function arcPoints(a, b) {
+    var out = [], steps = 28, s;
+    for (s = 0; s <= steps; s++) {
+      var t = s / steps;
+      var x = a[0] + (b[0] - a[0]) * t, yy = a[1] + (b[1] - a[1]) * t, z = a[2] + (b[2] - a[2]) * t;
+      var l = Math.sqrt(x * x + yy * yy + z * z) || 1, r = 1 + 0.28 * Math.sin(Math.PI * t);
+      out.push([x / l * r, yy / l * r, z / l * r]);
+    }
+    return out;
+  }
+  var arcs = pairs.map(function (p) { return arcPoints(hubs[p[0]], hubs[p[1]]); });
+  var cubes = [
+    { at: latLon(-18, -45, 1.5), size: 0.2, spin: 0.4 },
+    { at: latLon(38, 125, 1.45), size: 0.16, spin: -0.3 },
+    { at: latLon(58, 15, 1.35), size: 0.13, spin: 0.9 }
+  ];
+  var faces = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+  function rot(v) {
+    var c = Math.cos(angle), s = Math.sin(angle);
+    var x = v[0] * c + v[2] * s, z = -v[0] * s + v[2] * c;
+    var tilt = 0.38, ct = Math.cos(tilt), st = Math.sin(tilt);
+    return [x, v[1] * ct - z * st, v[1] * st + z * ct];
+  }
+  function project(v, cx, cy, R) {
+    var r = rot(v), scale = R * 3.4 / (3.4 - r[2]);
+    return [cx + r[0] * scale, cy - r[1] * scale, r[2]];
+  }
+  function spin(v, ax, ay) {
+    var c = Math.cos(ay), s = Math.sin(ay);
+    var x = v[0] * c + v[2] * s, z = -v[0] * s + v[2] * c;
+    var c2 = Math.cos(ax), s2 = Math.sin(ax);
+    return [x, v[1] * c2 - z * s2, v[1] * s2 + z * c2];
+  }
+  function drawCube(cube, cx, cy, R) {
+    var verts = [], k;
+    for (k = 0; k < 8; k++) {
+      var local = [(k & 1 ? cube.size : -cube.size), (k & 2 ? cube.size : -cube.size), (k & 4 ? cube.size : -cube.size)];
+      var spun = spin(local, time * 0.35 + cube.spin, time * 0.45 + cube.spin);
+      verts.push(project([spun[0] + cube.at[0], spun[1] + cube.at[1], spun[2] + cube.at[2]], cx, cy, R));
+    }
+    var ordered = faces.map(function (f) {
+      var d = 0; f.forEach(function (idx) { d += verts[idx][2]; });
+      return { f: f, d: d / 4 };
+    }).sort(function (a, b) { return a.d - b.d; });
+    ordered.forEach(function (item, idx) {
+      ctx.beginPath();
+      item.f.forEach(function (vIdx, n) {
+        if (n === 0) ctx.moveTo(verts[vIdx][0], verts[vIdx][1]); else ctx.lineTo(verts[vIdx][0], verts[vIdx][1]);
+      });
+      ctx.closePath();
+      ctx.fillStyle = rgba(idx % 2 ? ink : accent, 0.09);
+      ctx.fill();
+      ctx.strokeStyle = rgba(ink, 0.4);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  }
+  function draw() {
+    if (!W || !H) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var mobile = W < 760;
+    var cx = mobile ? W * 0.5 : W * 0.73;
+    var cy = mobile ? H * 0.38 : H * 0.5;
+    var R = Math.min(Math.min(W, H) * (mobile ? 0.5 : 0.44), 350);
+    cubes.forEach(function (cube) { drawCube(cube, cx, cy, R); });
+    var proj = pts.map(function (p) { return project(p, cx, cy, R); });
+    ctx.lineWidth = 1;
+    edges.forEach(function (e) {
+      var a = proj[e[0]], b = proj[e[1]], d = (a[2] + b[2]) / 2;
+      ctx.strokeStyle = rgba(muted, 0.06 + 0.17 * ((d + 1) / 2));
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    });
+    proj.forEach(function (p) {
+      var f = (p[2] + 1) / 2;
+      ctx.fillStyle = rgba(ink, 0.15 + 0.4 * f);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 0.8 + 1.1 * f, 0, Math.PI * 2); ctx.fill();
+    });
+    arcs.forEach(function (arc, ai) {
+      var ap = arc.map(function (p) { return project(p, cx, cy, R); });
+      ctx.lineWidth = 1.4;
+      for (var s = 0; s < ap.length - 1; s++) {
+        var f2 = (ap[s][2] + 1) / 2;
+        ctx.strokeStyle = rgba(accent, 0.18 + 0.55 * f2);
+        ctx.beginPath(); ctx.moveTo(ap[s][0], ap[s][1]); ctx.lineTo(ap[s + 1][0], ap[s + 1][1]); ctx.stroke();
+      }
+      var t = (time * 0.07 + ai * 0.19) % 1;
+      var pos = t * (ap.length - 1), i0 = Math.floor(pos), i1 = Math.min(i0 + 1, ap.length - 1), fr = pos - i0;
+      var px = ap[i0][0] + (ap[i1][0] - ap[i0][0]) * fr, py = ap[i0][1] + (ap[i1][1] - ap[i0][1]) * fr, pz = ap[i0][2] + (ap[i1][2] - ap[i0][2]) * fr;
+      var pf = (pz + 1) / 2;
+      ctx.fillStyle = rgba(accent, 0.25 * pf);
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(accent, 0.35 + 0.65 * pf);
+      ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill();
+    });
+    hubs.forEach(function (h) {
+      var p = project(h, cx, cy, R), f = (p[2] + 1) / 2;
+      ctx.strokeStyle = rgba(accent, 0.3 + 0.5 * f);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = rgba(accent, 0.35 + 0.65 * f);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 2.8, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  function resize() {
+    var r = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    var w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    if (reduced.matches) draw();
+  }
+  function tick(ts) {
+    if (!visible || document.hidden) { raf = null; last = 0; return; }
+    var dt = last ? Math.min(ts - last, 50) : 16;
+    last = ts; time += dt / 1000; angle += dt * 0.00022;
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (raf || reduced.matches || !visible || document.hidden) return;
+    last = 0; raf = requestAnimationFrame(tick);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = null; last = 0; }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible) play(); else stop();
+    }).observe(canvas);
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else play(); });
+  function onMediaChange() { refreshColors(); if (reduced.matches) { stop(); draw(); } else play(); }
+  if (reduced.addEventListener) reduced.addEventListener("change", onMediaChange);
+  if (darkMq.addEventListener) darkMq.addEventListener("change", function () { refreshColors(); if (reduced.matches) draw(); });
+  if ("MutationObserver" in window) {
+    new MutationObserver(function () { refreshColors(); if (reduced.matches) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  refreshColors();
+  resize();
+  if (reduced.matches) draw(); else play();
 })();
 </script>
 </body>
